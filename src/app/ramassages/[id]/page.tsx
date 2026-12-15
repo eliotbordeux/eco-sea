@@ -1,9 +1,10 @@
 "use client";
 
 // US2 - Fiche d'un ramassage
+// US3 - Inscription à un ramassage (« Je participe »)
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { supabase } from "@/app/lib/supabase";
 
 type Fiche = {
@@ -19,6 +20,33 @@ function FicheRamassage() {
   const [fiche, setFiche] = useState<Fiche | null>(null);
   const [inscrits, setInscrits] = useState(0);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [inscrit, setInscrit] = useState(false);
+  const [enCours, setEnCours] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  // Nombre d'inscrits + inscription de l'utilisateur connecté
+  const chargerInscriptions = useCallback(
+    async (uid: string | null) => {
+      const { count } = await supabase
+        .from("inscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("ramassage_id", id);
+      setInscrits(count ?? 0);
+      if (uid) {
+        const { data } = await supabase
+          .from("inscriptions")
+          .select("id")
+          .eq("ramassage_id", id)
+          .eq("benevole_id", uid)
+          .maybeSingle();
+        setInscrit(!!data);
+      } else {
+        setInscrit(false);
+      }
+    },
+    [id]
+  );
 
   useEffect(() => {
     supabase
@@ -31,12 +59,38 @@ function FicheRamassage() {
         else setFiche(data);
       });
 
-    supabase
+    supabase.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user.id ?? null;
+      setUserId(uid);
+      chargerInscriptions(uid);
+    });
+  }, [id, chargerInscriptions]);
+
+  async function participer() {
+    if (!userId) return;
+    setEnCours(true);
+    setMessage(null);
+    const { error } = await supabase
       .from("inscriptions")
-      .select("id", { count: "exact", head: true })
+      .insert({ benevole_id: userId, ramassage_id: Number(id) });
+    if (error) setMessage(`Erreur : ${error.message}`);
+    await chargerInscriptions(userId);
+    setEnCours(false);
+  }
+
+  async function annuler() {
+    if (!userId) return;
+    setEnCours(true);
+    setMessage(null);
+    const { error } = await supabase
+      .from("inscriptions")
+      .delete()
       .eq("ramassage_id", id)
-      .then(({ count }) => setInscrits(count ?? 0));
-  }, [id]);
+      .eq("benevole_id", userId);
+    if (error) setMessage(`Erreur : ${error.message}`);
+    await chargerInscriptions(userId);
+    setEnCours(false);
+  }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
@@ -66,7 +120,32 @@ function FicheRamassage() {
             <span className="font-semibold">👥 Participants inscrits : </span>
             {inscrits}
           </p>
-          {/* US3 (inscription) : le bouton « Je participe » viendra ici */}
+
+          {/* US3 - Inscription */}
+          {!userId && (
+            <Link href="/connexion"
+              className="rounded-lg bg-sky-800 px-4 py-3 text-center font-semibold text-white">
+              Connectez-vous pour participer
+            </Link>
+          )}
+          {userId && !inscrit && (
+            <button type="button" onClick={participer} disabled={enCours}
+              className="rounded-lg bg-emerald-700 px-4 py-3 text-xl font-semibold text-white disabled:opacity-50">
+              {enCours ? "Inscription…" : "🙋 Je participe"}
+            </button>
+          )}
+          {userId && inscrit && (
+            <div className="flex flex-col gap-2">
+              <p className="rounded-lg bg-emerald-50 p-3 font-semibold text-emerald-800">
+                ✅ Vous participez à ce ramassage
+              </p>
+              <button type="button" onClick={annuler} disabled={enCours}
+                className="rounded-lg border-2 border-gray-300 px-4 py-2 disabled:opacity-50">
+                Annuler ma participation
+              </button>
+            </div>
+          )}
+          {message && <p className="text-red-600">{message}</p>}
         </article>
       )}
     </main>
