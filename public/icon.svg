@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Eco-Sea">
+  <title>Eco-Sea</title>
+  <circle cx="256" cy="256" r="240" fill="#0b5c78"/>
+  <!-- feuille -->
+  <path d="M256 78C196 140 170 190 170 238c0 46 38 80 86 80s86-34 86-80c0-48-26-98-86-160z" fill="#2e8b57"/>
+  <path d="M256 124v178" stroke="#e9f6ef" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M256 190l-34-26M256 236l-42-32M256 190l34-26M256 236l42-32" stroke="#e9f6ef" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <!-- vagues -->
+  <path d="M52 330q51-34 102 0t102 0t102 0t102 0" stroke="#ffffff" stroke-width="22" stroke-linecap="round" fill="none"/>
+  <path d="M84 394q47-30 94 0t94 0t94 0t94 0" stroke="#9fd8e8" stroke-width="20" stroke-linecap="round" fill="none"/>
+</svg>
