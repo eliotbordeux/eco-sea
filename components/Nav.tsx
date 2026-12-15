@@ -23,7 +23,7 @@ export default function Nav() {
         <div className="mx-auto flex h-[var(--haut)] max-w-5xl items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
           <Link href="/" className="-ml-1 flex min-h-12 items-center gap-2.5 rounded-xl px-1 transition-transform active:scale-[.97]" aria-label="Eco-Sea, accueil">
             <Logo size={38} />
-            <span className="titre text-[1.35rem]">Eco-Sea</span>
+            <span className="marque" aria-hidden>eco<b>sea</b></span>
           </Link>
           <nav className="hidden gap-1 md:flex" aria-label="Navigation principale">
             {ITEMS.map(({ href, label }) => (

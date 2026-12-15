@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: '#f2f6f8', width: 'device-width'
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className="min-h-dvh pb-[calc(var(--onglets)+env(safe-area-inset-bottom)+1rem)]">
+      <body className="min-h-dvh pb-[calc(var(--onglets)+max(14px,env(safe-area-inset-bottom))+1.25rem)]">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-[2000] focus:m-2 focus:rounded-xl focus:bg-white focus:p-3">Aller au contenu</a>
         <AuthProvider>
           <Nav />
