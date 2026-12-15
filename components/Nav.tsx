@@ -34,13 +34,13 @@ export default function Nav() {
           <div className="flex items-center gap-2">
             {!loading && (user ? (
               <>
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-mer-600 text-lg font-bold text-white" aria-hidden>{user.nom.charAt(0).toUpperCase()}</span>
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-[#12b5c4] to-[#065f83] text-lg font-bold text-white shadow-md" aria-hidden>{user.nom.charAt(0).toUpperCase()}</span>
                 <span className="hidden max-w-40 truncate text-base font-semibold sm:block" data-testid="nom-utilisateur">{user.nom}</span>
                 <button className="min-h-12 rounded-2xl px-3 text-base font-bold text-mer-700 transition active:scale-[.96] hover:bg-mer-100"
                   onClick={async () => { await logout(); router.push('/'); }}>Quitter</button>
               </>
             ) : (
-              <Link href="/connexion" className="inline-flex min-h-12 items-center rounded-full bg-mer-600 px-5 text-base font-bold text-white transition active:scale-[.96]">Connexion</Link>
+              <Link href="/connexion" className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-br from-[#0b86b4] to-[#065f83] px-5 text-base font-bold text-white shadow-[0_6px_14px_-6px_rgba(8,119,163,.8)] transition active:scale-[.94]">Connexion</Link>
             ))}
           </div>
         </div>

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 /** Nombre qui monte jusqu'à sa valeur (sans animation si l'utilisateur la réduit). */
-export default function Compteur({ valeur, format, duree = 1100 }: { valeur: number; format: (n: number) => string; duree?: number }) {
+export default function Compteur({ valeur, format, duree = 1500 }: { valeur: number; format: (n: number) => string; duree?: number }) {
   const [v, setV] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || valeur === 0) { setV(valeur); return; }
@@ -10,7 +10,7 @@ export default function Compteur({ valeur, format, duree = 1100 }: { valeur: num
     const t0 = performance.now();
     const pas = (t: number) => {
       const p = Math.min(1, (t - t0) / duree);
-      setV(valeur * (1 - Math.pow(1 - p, 4)));
+      setV(valeur * (p >= 1 ? 1 : 1 - Math.pow(2, -10 * p)));
       if (p < 1) raf = requestAnimationFrame(pas);
       else setV(valeur);
     };

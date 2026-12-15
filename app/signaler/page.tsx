@@ -79,7 +79,7 @@ export default function Signaler() {
           <span className="relative z-10 pointer-events-none">J&apos;accepte qu&apos;Eco-Sea enregistre la position de la zone et ma photo éventuelle pour les afficher sur la carte publique. Je n&apos;y photographie aucune personne identifiable. <Link href="/confidentialite" className="pointer-events-auto font-semibold text-mer-700 underline">Politique de confidentialité</Link></span>
         </label>
         <Erreur>{erreur}</Erreur>
-        <button className="btn btn-primaire w-full text-xl" disabled={occupe} data-attente={occupe || undefined}>{occupe && <span className="rond-attente" aria-hidden />}Envoyer le signalement</button>
+        <button className="btn btn-corail w-full text-xl" disabled={occupe} data-attente={occupe || undefined}>{occupe && <span className="rond-attente" aria-hidden />}Envoyer le signalement</button>
       </form>
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { Chargement, Erreur } from '@/components/Feedback';
 import { IconCalendrier, IconPin, IconPlus } from '@/components/Icons';
@@ -21,8 +21,8 @@ export default function Carte() {
   const confirmer = async (id: string) => {
     try { await api.confirmReport(id); await charger(); } catch (e) { setErreur((e as Error).message + ' (connexion requise)'); }
   };
+  const a_venir = useMemo(() => (events ?? []).filter((e) => e.date >= aujourdhui()), [events]);
   if (!events) return erreur ? <Erreur>{erreur}</Erreur> : <Chargement />;
-  const a_venir = events.filter((e) => e.date >= aujourdhui());
   const orga = user?.role === 'organisateur';
 
   return (
@@ -37,7 +37,7 @@ export default function Carte() {
         )}
         {erreur && <div className="absolute inset-x-3 top-16 z-[700]"><Erreur>{erreur}</Erreur></div>}
 
-        <section className="feuille" data-etat={ouvert ? 'ouvert' : 'ferme'} style={{ ['--pic' as string]: '106px' }} aria-labelledby="liste">
+        <section className="feuille" data-etat={ouvert ? 'ouvert' : 'ferme'} style={{ ['--pic' as string]: '98px' }} aria-labelledby="liste">
           <button type="button" className="prise" aria-expanded={ouvert} aria-controls="liste-ramassages" onClick={() => setOuvert(!ouvert)}>
             <span className="sr-only">{ouvert ? 'Réduire la liste' : 'Agrandir la liste'}</span>
           </button>
@@ -50,7 +50,7 @@ export default function Carte() {
           </div>
           <ul id="liste-ramassages" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-6 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {a_venir.map((e, i) => (
-              <li key={e.id} className="entree rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(16,37,46,.06),0_6px_18px_-10px_rgba(16,37,46,.25)]" style={{ ['--i' as string]: Math.min(i, 8) }} data-testid="ramassage">
+              <li key={e.id} className="entree rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(16,37,46,.06),0_6px_18px_-10px_rgba(16,37,46,.25)]" style={{ ['--i' as string]: Math.min(i, 8) + 3 }} data-testid="ramassage">
                 <h3 className="text-xl font-bold leading-tight">{e.titre}</h3>
                 <p className="mt-1 flex items-center gap-2 text-[#3b525e]"><IconPin size={18} />{e.lieu}</p>
                 <p className="mt-0.5 flex items-center gap-2 font-semibold capitalize"><IconCalendrier size={18} />{formatDate(e.date)} · {e.debut}–{e.fin}</p>

@@ -1,7 +1,7 @@
 'use client';
 import L from 'leaflet';
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { NIVEAUX, RADE_CENTRE, RADE_ZOOM, type EventItem, type Report } from '@/lib/types';
 import { formatDate } from '@/lib/format';
@@ -9,8 +9,8 @@ import { formatDate } from '@/lib/format';
 const COULEURS_NIVEAU: Record<number, string> = { 1: '#d9762b', 2: '#cf4a2f', 3: '#b4381f' };
 const SVG_FEUILLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 4-13 14-14 0 9-4 14-12 14"/><path d="M5 19c2-5 5-8 9-10"/></svg>';
 const SVG_ALERTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 18h.01"/></svg>';
-const iconeEvent = L.divIcon({ className: '', html: `<div class="marq marq-event">${SVG_FEUILLE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
-const iconeReport = (n: number) => L.divIcon({ className: '', html: `<div class="marq marq-zone" style="background:${COULEURS_NIVEAU[n]}">${SVG_ALERTE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
+const iconeEvent = (d: number) => L.divIcon({ className: '', html: `<div class="marq marq-event" style="--d:${d}ms">${SVG_FEUILLE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
+const iconeReport = (n: number, d: number) => L.divIcon({ className: '', html: `<div class="marq marq-zone" style="--d:${d}ms;background:${COULEURS_NIVEAU[n]}">${SVG_ALERTE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
 const iconePick = L.divIcon({ className: '', html: '<div class="pick"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
 
 function Clic({ onPick }: { onPick: (p: [number, number]) => void }) {
@@ -42,12 +42,14 @@ export interface MapViewProps {
 }
 
 export default function MapView({ events = [], reports = [], pick, onConfirmReport, className = 'h-[55vh] min-h-[320px] rounded-3xl' }: MapViewProps) {
+  const iconesE = useMemo(() => Object.fromEntries(events.map((e, i) => [e.id, iconeEvent(300 + i * 70)])), [events]);
+  const iconesR = useMemo(() => Object.fromEntries(reports.map((r, i) => [r.id, iconeReport(r.niveau, 700 + i * 70)])), [reports]);
   return (
     <MapContainer center={RADE_CENTRE} zoom={RADE_ZOOM} scrollWheelZoom zoomControl className={`${className} isolate w-full shadow-[0_10px_28px_-14px_rgba(16,37,46,.35)]`}>
       <Taille />
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {events.map((e) => (
-        <Marker key={e.id} position={[e.lat, e.lng]} icon={iconeEvent} title={e.titre} alt={`Ramassage : ${e.titre}`}>
+        <Marker key={e.id} position={[e.lat, e.lng]} icon={iconesE[e.id]} title={e.titre} alt={`Ramassage : ${e.titre}`}>
           <Popup autoPanPadding={[24, 90]}>
             <div className="popup">
               <h3>{e.titre}</h3>
@@ -60,7 +62,7 @@ export default function MapView({ events = [], reports = [], pick, onConfirmRepo
         </Marker>
       ))}
       {reports.map((r) => (
-        <Marker key={r.id} position={[r.lat, r.lng]} icon={iconeReport(r.niveau)} title="Zone polluée signalée" alt="Zone polluée signalée">
+        <Marker key={r.id} position={[r.lat, r.lng]} icon={iconesR[r.id]} title="Zone polluée signalée" alt="Zone polluée signalée">
           <Popup autoPanPadding={[24, 90]}>
             <div className="popup">
               <h3>Zone polluée · {NIVEAUX[r.niveau - 1].label}</h3>

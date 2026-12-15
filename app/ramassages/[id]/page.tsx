@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { Chargement, Erreur, Succes } from '@/components/Feedback';
 import { IconCalendrier, IconCheck, IconGroupe, IconHorloge, IconPersonne, IconPin, IconRetour } from '@/components/Icons';
+import Celebration from '@/components/Celebration';
 import { api } from '@/lib/data';
 import { formatDate } from '@/lib/format';
 import { MATERIEL, type EventItem, type Registration } from '@/lib/types';
@@ -54,12 +55,12 @@ export default function Fiche() {
         {ligne(IconPersonne, 'Organisateur', ev.organisateurNom)}
         <div className="px-5 py-4"><dt className="mb-1 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-[#4a6370]"><IconGroupe size={20} />Participants</dt>
           <dd className="text-2xl font-extrabold text-mer-700" data-testid="compteur"><span data-testid="inscrits">{ev.inscrits}</span> inscrit{ev.inscrits > 1 ? 's' : ''} sur {ev.places} places</dd>
-          <div className="mt-2 h-3 overflow-hidden rounded-full bg-mer-50" aria-hidden><div className="barre bg-mer-600" style={{ ['--w' as string]: `${taux}%` }} /></div></div>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-mer-50" aria-hidden><div className="barre fond-barre-mer" style={{ ['--w' as string]: `${taux}%` }} /></div></div>
       </dl>
       <section className="carte entree space-y-2" style={{ ['--i' as string]: 2 }}><h2 className="text-xl font-bold">Description</h2><p>{ev.description}</p></section>
       <section className="carte entree space-y-2" style={{ ['--i' as string]: 3 }}><h2 className="text-xl font-bold">Modalités pratiques</h2><p>{ev.modalites}</p></section>
 
-      <Erreur>{erreur}</Erreur><Succes key={info}>{info}</Succes>
+      <Erreur>{erreur}</Erreur>{info.startsWith('Inscription') && <Celebration key={info + inscription?.eventId} />}<Succes key={info}>{info}</Succes>
 
       {!user ? (
         <Link href={`/connexion?next=${encodeURIComponent(path)}`} className="btn btn-primaire w-full text-xl">Me connecter pour participer</Link>

@@ -32,7 +32,7 @@ export default function Meteo() {
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="titre text-4xl">La météo des déchets</h1>
       <p className="text-lg text-[#3b525e]">Un coup d&apos;œil sur la rade : où cela s&apos;accumule, et ce que l&apos;on y trouve.</p>
-      <section className="carte entree bg-mer-100"><h2 className="surtitre">Déchet dominant</h2>
+      <section className="carte entree carte-mer"><h2 className="surtitre">Déchet dominant</h2>
         <p className="titre mt-1 text-4xl text-mer-700">{dominant.icone} {dominant.label}</p>
         <p className="mt-1">{formatKg(dominant.kg)} kg déclarés au total</p></section>
       <section className="carte entree space-y-4" style={{ ['--i' as string]: 1 }}><h2 className="text-xl font-bold">Zones les plus signalées</h2>
@@ -44,7 +44,7 @@ export default function Meteo() {
         </ol></section>
       <section className="carte entree space-y-4" style={{ ['--i' as string]: 2 }}><h2 className="text-xl font-bold">Types de déchets</h2>
         {types.map((t, i) => (<div key={t.id}><div className="mb-1.5 flex justify-between text-lg"><span>{t.icone} {t.label}</span><span className="font-bold tabular-nums">{formatKg(t.kg)} kg</span></div>
-          <div className="h-3.5 overflow-hidden rounded-full bg-mer-50"><div className="barre bg-mer-600" style={{ ['--w' as string]: `${(t.kg / max) * 100}%`, ['--i' as string]: i }} /></div></div>))}
+          <div className="h-3.5 overflow-hidden rounded-full bg-mer-50"><div className="barre fond-barre-mer" style={{ ['--w' as string]: `${(t.kg / max) * 100}%`, ['--i' as string]: i }} /></div></div>))}
       </section>
     </div>
   );
