@@ -2,10 +2,15 @@
 
 // US2 - Fiche d'un ramassage
 // US3 - Inscription à un ramassage (« Je participe »)
+// US8 - Indiquer le matériel apporté
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { supabase } from "@/app/lib/supabase";
+
+const MATERIEL = ["Gants", "Sacs", "Pince", "Seau", "Gilet jaune"];
+
+type Inscription = { benevole_id: string; materiel: string[] | null };
 
 type Fiche = {
   id: number;
@@ -24,26 +29,26 @@ function FicheRamassage() {
   const [inscrit, setInscrit] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [materielChoisi, setMaterielChoisi] = useState<string[]>([]);
+  const [monMateriel, setMonMateriel] = useState<string[]>([]);
+  const [materielPrevu, setMaterielPrevu] = useState<[string, number][]>([]);
 
-  // Nombre d'inscrits + inscription de l'utilisateur connecté
+  // Inscrits, inscription de l'utilisateur connecté et matériel prévu (US8)
   const chargerInscriptions = useCallback(
     async (uid: string | null) => {
-      const { count } = await supabase
+      const { data } = await supabase
         .from("inscriptions")
-        .select("id", { count: "exact", head: true })
+        .select("benevole_id, materiel")
         .eq("ramassage_id", id);
-      setInscrits(count ?? 0);
-      if (uid) {
-        const { data } = await supabase
-          .from("inscriptions")
-          .select("id")
-          .eq("ramassage_id", id)
-          .eq("benevole_id", uid)
-          .maybeSingle();
-        setInscrit(!!data);
-      } else {
-        setInscrit(false);
-      }
+      const lignes = (data ?? []) as Inscription[];
+      setInscrits(lignes.length);
+      const mienne = uid ? lignes.find((l) => l.benevole_id === uid) : undefined;
+      setInscrit(!!mienne);
+      setMonMateriel(mienne?.materiel ?? []);
+      const compte = new Map<string, number>();
+      for (const l of lignes)
+        for (const m of l.materiel ?? []) compte.set(m, (compte.get(m) ?? 0) + 1);
+      setMaterielPrevu([...compte.entries()].sort((a, b) => b[1] - a[1]));
     },
     [id]
   );
@@ -72,7 +77,7 @@ function FicheRamassage() {
     setMessage(null);
     const { error } = await supabase
       .from("inscriptions")
-      .insert({ benevole_id: userId, ramassage_id: Number(id) });
+      .insert({ benevole_id: userId, ramassage_id: Number(id), materiel: materielChoisi });
     if (error) setMessage(`Erreur : ${error.message}`);
     await chargerInscriptions(userId);
     setEnCours(false);
@@ -120,6 +125,12 @@ function FicheRamassage() {
             <span className="font-semibold">👥 Participants inscrits : </span>
             {inscrits}
           </p>
+          {materielPrevu.length > 0 && (
+            <p>
+              <span className="font-semibold">🧤 Matériel prévu : </span>
+              {materielPrevu.map(([m, n]) => `${m} ×${n}`).join(", ")}
+            </p>
+          )}
 
           {/* US3 - Inscription */}
           {!userId && (
@@ -127,6 +138,29 @@ function FicheRamassage() {
               className="rounded-lg bg-sky-800 px-4 py-3 text-center font-semibold text-white">
               Connectez-vous pour participer
             </Link>
+          )}
+          {userId && !inscrit && (
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 font-semibold">Ce que j&apos;apporte (facultatif) :</legend>
+              <div className="flex flex-wrap gap-2">
+                {MATERIEL.map((m) => {
+                  const choisi = materielChoisi.includes(m);
+                  return (
+                    <button key={m} type="button"
+                      onClick={() =>
+                        setMaterielChoisi((actuel) =>
+                          actuel.includes(m) ? actuel.filter((x) => x !== m) : [...actuel, m]
+                        )
+                      }
+                      className={`rounded-full border-2 px-4 py-2 ${
+                        choisi ? "border-emerald-700 bg-emerald-700 text-white" : "border-gray-300 bg-white"
+                      }`}>
+                      {choisi ? "✓ " : ""}{m}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
           )}
           {userId && !inscrit && (
             <button type="button" onClick={participer} disabled={enCours}
@@ -138,6 +172,9 @@ function FicheRamassage() {
             <div className="flex flex-col gap-2">
               <p className="rounded-lg bg-emerald-50 p-3 font-semibold text-emerald-800">
                 ✅ Vous participez à ce ramassage
+                {monMateriel.length > 0 && (
+                  <span className="block font-normal">Vous apportez : {monMateriel.join(", ")}</span>
+                )}
               </p>
               <button type="button" onClick={annuler} disabled={enCours}
                 className="rounded-lg border-2 border-gray-300 px-4 py-2 disabled:opacity-50">
