@@ -6,18 +6,23 @@ import { Chargement, Erreur, Succes } from '@/components/Feedback';
 import Celebration from '@/components/Celebration';
 import Compteur from '@/components/Compteur';
 import { api } from '@/lib/data';
-import { formatKg } from '@/lib/format';
-import { TYPES_DECHETS, type Impact } from '@/lib/types';
+import { aujourdhui, formatDate, formatKg } from '@/lib/format';
+import { TYPES_DECHETS, type EventItem, type Impact } from '@/lib/types';
 
 export default function MonImpact() {
   const { user, loading } = useAuth();
   const [impact, setImpact] = useState<Impact | null>(null);
   const [erreur, setErreur] = useState('');
   const [ok, setOk] = useState(false);
+  const [mesEvents, setMesEvents] = useState<EventItem[]>([]);
   useEffect(() => {
     if (loading) return;
     setOk(new URLSearchParams(window.location.search).get('ok') === '1');
     api.getImpact().then(setImpact).catch((e) => setErreur(e.message));
+    if (user) Promise.all([api.listEvents(), api.myRegistrations()])
+      .then(([ev, reg]) => { const ids = new Set(reg.map((r) => r.eventId)); setMesEvents(ev.filter((e) => ids.has(e.id) && e.date >= aujourdhui()).sort((a, b) => a.date.localeCompare(b.date))); })
+      .catch(() => {});
+    else setMesEvents([]);
   }, [loading, user]);
 
   if (!impact) return erreur ? <Erreur>{erreur}</Erreur> : <Chargement />;
@@ -40,7 +45,29 @@ export default function MonImpact() {
           <p className="text-lg">ramassés ensemble</p>
         </section>
       </div>
-      <section className="carte entree space-y-4" style={{ ['--i' as string]: 2 }} aria-labelledby="types">
+      {user && (
+        <section className="carte entree space-y-3" style={{ ['--i' as string]: 2 }} aria-labelledby="mes-inscriptions" data-testid="mes-inscriptions">
+          <h2 id="mes-inscriptions" className="text-xl font-bold">Mes prochains ramassages</h2>
+          {mesEvents.length === 0 ? (
+            <p className="text-lg text-[#3b525e]">Vous n&apos;êtes inscrit à aucun ramassage pour le moment. <Link href="/carte" className="font-bold text-mer-700 underline">Voir la carte</Link></p>
+          ) : (
+            <ul className="space-y-3">
+              {mesEvents.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/ramassages/${e.id}`} className="carte-inscrite flex items-center gap-3 rounded-2xl p-3.5 transition active:scale-[.98]">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#ffcf4d] to-[#f39a12] text-xl font-black text-[#4a2a00]" aria-hidden>✔</span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-lg font-bold">{e.titre}</span>
+                      <span className="block text-[.98rem] capitalize text-[#3b525e]">{formatDate(e.date)} · {e.debut}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+      <section className="carte entree space-y-4" style={{ ['--i' as string]: 3 }} aria-labelledby="types">
         <h2 id="types" className="text-xl font-bold">Ce que l&apos;on retrouve le plus</h2>
         <ul className="space-y-4">
           {types.map((t, i) => (

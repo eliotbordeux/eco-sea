@@ -11,6 +11,8 @@ const SVG_FEUILLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const SVG_ALERTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 18h.01"/></svg>';
 const iconeEvent = (d: number) => L.divIcon({ className: '', html: `<div class="marq marq-event" style="--d:${d}ms">${SVG_FEUILLE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
 const iconeReport = (n: number, d: number) => L.divIcon({ className: '', html: `<div class="marq marq-zone" style="--d:${d}ms;background:${COULEURS_NIVEAU[n]}">${SVG_ALERTE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
+const SVG_COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const iconeInscrit = (d: number) => L.divIcon({ className: '', html: `<div class="marq marq-inscrit" style="--d:${d}ms">${SVG_COCHE}</div>`, iconSize: [50, 50], iconAnchor: [25, 25], popupAnchor: [0, -27] });
 const iconePick = L.divIcon({ className: '', html: '<div class="pick"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
 
 function Clic({ onPick }: { onPick: (p: [number, number]) => void }) {
@@ -38,20 +40,22 @@ export interface MapViewProps {
   reports?: Report[];
   pick?: { value: [number, number] | null; onChange: (p: [number, number]) => void };
   onConfirmReport?: (id: string) => void;
+  inscritIds?: Set<string>;
   className?: string;
 }
 
-export default function MapView({ events = [], reports = [], pick, onConfirmReport, className = 'h-[55vh] min-h-[320px] rounded-3xl' }: MapViewProps) {
-  const iconesE = useMemo(() => Object.fromEntries(events.map((e, i) => [e.id, iconeEvent(300 + i * 70)])), [events]);
+export default function MapView({ events = [], reports = [], pick, onConfirmReport, inscritIds, className = 'h-[55vh] min-h-[320px] rounded-3xl' }: MapViewProps) {
+  const iconesE = useMemo(() => Object.fromEntries(events.map((e, i) => [e.id, inscritIds?.has(e.id) ? iconeInscrit(300 + i * 70) : iconeEvent(300 + i * 70)])), [events, inscritIds]);
   const iconesR = useMemo(() => Object.fromEntries(reports.map((r, i) => [r.id, iconeReport(r.niveau, 700 + i * 70)])), [reports]);
   return (
     <MapContainer center={RADE_CENTRE} zoom={RADE_ZOOM} scrollWheelZoom zoomControl className={`${className} isolate w-full shadow-[0_10px_28px_-14px_rgba(16,37,46,.35)]`}>
       <Taille />
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {events.map((e) => (
-        <Marker key={e.id} position={[e.lat, e.lng]} icon={iconesE[e.id]} title={e.titre} alt={`Ramassage : ${e.titre}`}>
+        <Marker key={e.id} position={[e.lat, e.lng]} icon={iconesE[e.id]} title={e.titre} alt={`Ramassage : ${e.titre}${inscritIds?.has(e.id) ? ' (vous êtes inscrit)' : ''}`} zIndexOffset={inscritIds?.has(e.id) ? 500 : 0}>
           <Popup autoPanPadding={[24, 90]}>
             <div className="popup">
+              {inscritIds?.has(e.id) && <p className="badge-inscrit mb-1.5">✔ Vous êtes inscrit</p>}
               <h3>{e.titre}</h3>
               <p className="meta">{e.lieu}</p>
               <p className="mt-1 font-semibold capitalize">{formatDate(e.date)}</p>
