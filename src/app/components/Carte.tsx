@@ -2,6 +2,7 @@
 
 // US1 - Carte des ramassages (Leaflet + OpenStreetMap)
 // US5 - Affichage des zones polluées signalées
+// US9 - Lien vers la fiche de confirmation d'un signalement
 // Leaflet est utilisé directement (sans react-leaflet) : la carte est recréée
 // proprement à chaque affichage, ce qui évite les erreurs lors du retour sur la page.
 import "leaflet/dist/leaflet.css";
@@ -69,6 +70,18 @@ export default function Carte({
         img.className = "mt-2 max-h-40 rounded";
         bulle.append(img);
       }
+      // US9 - lien vers la fiche du signalement pour le confirmer
+      const lienSignalement = texte(
+        "a",
+        "Voir et confirmer",
+        "mt-2 inline-block rounded-lg bg-orange-600 px-4 py-2 font-semibold !text-white"
+      ) as HTMLAnchorElement;
+      lienSignalement.href = `/signalements/${s.id}`;
+      lienSignalement.addEventListener("click", (e) => {
+        e.preventDefault();
+        router.push(`/signalements/${s.id}`);
+      });
+      bulle.append(lienSignalement);
       L.circleMarker([s.latitude, s.longitude], {
         radius: 11,
         color: "#9A3412",
