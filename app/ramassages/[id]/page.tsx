@@ -1,0 +1,88 @@
+'use client';
+import Link from 'next/link';
+import { useParams, usePathname } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '@/components/AuthProvider';
+import { Chargement, Erreur, Succes } from '@/components/Feedback';
+import { api } from '@/lib/data';
+import { formatDate } from '@/lib/format';
+import { MATERIEL, type EventItem, type Registration } from '@/lib/types';
+
+export default function Fiche() {
+  const { id } = useParams<{ id: string }>();
+  const path = usePathname();
+  const { user } = useAuth();
+  const [ev, setEv] = useState<EventItem | null | undefined>(undefined);
+  const [inscription, setInscription] = useState<Registration | null>(null);
+  const [materiel, setMateriel] = useState<string[]>([]);
+  const [apportes, setApportes] = useState<Record<string, number>>({});
+  const [erreur, setErreur] = useState('');
+  const [info, setInfo] = useState('');
+
+  const charger = useCallback(async () => {
+    const e = await api.getEvent(id);
+    setEv(e);
+    const regs = await api.myRegistrations();
+    setInscription(regs.find((r) => r.eventId === id) ?? null);
+    if (e && user && e.organisateurId === user.id) setApportes(await api.materielCounts(id));
+  }, [id, user]);
+  useEffect(() => { charger().catch((e) => setErreur(e.message)); }, [charger]);
+
+  const agir = async (f: () => Promise<void>, msg: string) => {
+    setErreur(''); setInfo('');
+    try { await f(); await charger(); setInfo(msg); } catch (e) { setErreur((e as Error).message); }
+  };
+
+  if (ev === undefined) return erreur ? <Erreur>{erreur}</Erreur> : <Chargement />;
+  if (ev === null) return <div className="space-y-4"><h1 className="titre text-3xl font-bold">Ramassage introuvable</h1><Link href="/carte" className="btn btn-primaire">Retour à la carte</Link></div>;
+  const complet = ev.inscrits >= ev.places;
+
+  return (
+    <article className="mx-auto max-w-2xl space-y-5">
+      <Link href="/carte" className="inline-block py-2 text-lg font-semibold text-mer-700 underline">← Retour à la carte</Link>
+      <h1 className="titre text-4xl font-bold">{ev.titre}</h1>
+      <dl className="carte grid gap-3 sm:grid-cols-2">
+        <div><dt className="font-bold">Lieu</dt><dd>{ev.lieu}</dd></div>
+        <div><dt className="font-bold">Date</dt><dd className="capitalize">{formatDate(ev.date)}</dd></div>
+        <div><dt className="font-bold">Horaires</dt><dd>{ev.debut} à {ev.fin}</dd></div>
+        <div><dt className="font-bold">Organisateur</dt><dd>{ev.organisateurNom}</dd></div>
+        <div className="sm:col-span-2"><dt className="font-bold">Participants</dt>
+          <dd className="text-2xl font-bold text-mer-700" data-testid="compteur"><span data-testid="inscrits">{ev.inscrits}</span> inscrit{ev.inscrits > 1 ? 's' : ''} sur {ev.places} places</dd></div>
+      </dl>
+      <section className="carte space-y-2"><h2 className="text-xl font-bold">Description</h2><p>{ev.description}</p></section>
+      <section className="carte space-y-2"><h2 className="text-xl font-bold">Modalités pratiques</h2><p>{ev.modalites}</p></section>
+
+      <Erreur>{erreur}</Erreur><Succes>{info}</Succes>
+
+      {!user ? (
+        <Link href={`/connexion?next=${encodeURIComponent(path)}`} className="btn btn-primaire w-full text-xl">Me connecter pour participer</Link>
+      ) : inscription ? (
+        <div className="space-y-3">
+          <p className="carte border-2 border-algue-700 bg-algue-100 text-xl font-bold text-algue-700">✔ Vous êtes inscrit(e) à ce ramassage.</p>
+          <Link href="/declarer" className="btn btn-vert w-full">Déclarer mes déchets après le ramassage</Link>
+          <button className="btn btn-danger w-full" onClick={() => agir(() => api.unregister(id), 'Vous êtes désinscrit(e).')}>Me désinscrire</button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <fieldset className="carte space-y-2">
+            <legend className="text-xl font-bold">Je peux apporter (facultatif)</legend>
+            {MATERIEL.map((m) => (
+              <label key={m.id} className="flex min-h-12 cursor-pointer items-center gap-3 text-lg">
+                <input type="checkbox" className="h-6 w-6" checked={materiel.includes(m.id)}
+                  onChange={(e) => setMateriel(e.target.checked ? [...materiel, m.id] : materiel.filter((x) => x !== m.id))} />{m.label}
+              </label>
+            ))}
+          </fieldset>
+          <button className="btn btn-vert w-full text-xl" disabled={complet} onClick={() => agir(() => api.register(id, materiel), 'Inscription enregistrée. Merci !')}>
+            {complet ? 'Complet' : 'Je participe'}
+          </button>
+        </div>
+      )}
+
+      {user && ev.organisateurId === user.id && (
+        <section className="carte"><h2 className="text-xl font-bold">Matériel annoncé par les inscrits</h2>
+          <ul>{MATERIEL.map((m) => <li key={m.id}>{m.label} : {apportes[m.id] ?? 0}</li>)}</ul></section>
+      )}
+    </article>
+  );
+}
