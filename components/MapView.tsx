@@ -6,10 +6,12 @@ import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from 're
 import { NIVEAUX, RADE_CENTRE, RADE_ZOOM, type EventItem, type Report } from '@/lib/types';
 import { formatDate } from '@/lib/format';
 
-const COULEURS_NIVEAU: Record<number, string> = { 1: '#8a5a00', 2: '#b34700', 3: '#b4381f' };
-const iconeEvent = L.divIcon({ className: '', html: '<div class="pin" style="background:#2e8b57"><span>♻</span></div>', iconSize: [38, 38], iconAnchor: [10, 38], popupAnchor: [9, -36] });
-const iconeReport = (n: number) => L.divIcon({ className: '', html: `<div class="warn" style="background:${COULEURS_NIVEAU[n]}"><span>!</span></div>`, iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -18] });
-const iconePick = L.divIcon({ className: '', html: '<div class="pick"></div>', iconSize: [22, 22], iconAnchor: [11, 11] });
+const COULEURS_NIVEAU: Record<number, string> = { 1: '#d9762b', 2: '#cf4a2f', 3: '#b4381f' };
+const SVG_FEUILLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 4-13 14-14 0 9-4 14-12 14"/><path d="M5 19c2-5 5-8 9-10"/></svg>';
+const SVG_ALERTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 6v7M12 18h.01"/></svg>';
+const iconeEvent = L.divIcon({ className: '', html: `<div class="marq marq-event">${SVG_FEUILLE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
+const iconeReport = (n: number) => L.divIcon({ className: '', html: `<div class="marq marq-zone" style="background:${COULEURS_NIVEAU[n]}">${SVG_ALERTE}</div>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -24] });
+const iconePick = L.divIcon({ className: '', html: '<div class="pick"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
 
 function Clic({ onPick }: { onPick: (p: [number, number]) => void }) {
   useMapEvents({ click: (e) => onPick([e.latlng.lat, e.latlng.lng]) });
@@ -18,6 +20,16 @@ function Clic({ onPick }: { onPick: (p: [number, number]) => void }) {
 function Vers({ pos }: { pos: [number, number] | null }) {
   const map = useMap();
   useEffect(() => { if (pos) map.flyTo(pos, Math.max(map.getZoom(), 14)); }, [pos, map]);
+  return null;
+}
+/** Recalcule la taille quand le conteneur change (plein écran, rotation). */
+function Taille() {
+  const map = useMap();
+  useEffect(() => {
+    const ro = new ResizeObserver(() => map.invalidateSize());
+    ro.observe(map.getContainer());
+    return () => ro.disconnect();
+  }, [map]);
   return null;
 }
 
@@ -29,28 +41,34 @@ export interface MapViewProps {
   className?: string;
 }
 
-export default function MapView({ events = [], reports = [], pick, onConfirmReport, className = 'h-[55vh] min-h-[320px]' }: MapViewProps) {
+export default function MapView({ events = [], reports = [], pick, onConfirmReport, className = 'h-[55vh] min-h-[320px] rounded-3xl' }: MapViewProps) {
   return (
-    <MapContainer center={RADE_CENTRE} zoom={RADE_ZOOM} scrollWheelZoom className={`${className} w-full rounded-2xl border-2 border-mer-600`}>
-      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+    <MapContainer center={RADE_CENTRE} zoom={RADE_ZOOM} scrollWheelZoom zoomControl className={`${className} isolate w-full shadow-[0_10px_28px_-14px_rgba(16,37,46,.35)]`}>
+      <Taille />
+      <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {events.map((e) => (
         <Marker key={e.id} position={[e.lat, e.lng]} icon={iconeEvent} title={e.titre} alt={`Ramassage : ${e.titre}`}>
-          <Popup>
-            <strong className="text-lg">{e.titre}</strong><br />
-            {e.lieu}<br />{formatDate(e.date)} · {e.debut}–{e.fin}<br />
-            {e.inscrits} / {e.places} inscrits<br />
-            <Link href={`/ramassages/${e.id}`} className="mt-2 inline-block rounded-lg bg-mer-600 px-3 py-2 font-bold !text-white">Voir la fiche</Link>
+          <Popup autoPanPadding={[24, 90]}>
+            <div className="popup">
+              <h3>{e.titre}</h3>
+              <p className="meta">{e.lieu}</p>
+              <p className="mt-1 font-semibold capitalize">{formatDate(e.date)}</p>
+              <p className="meta">{e.debut}–{e.fin} · {e.inscrits} / {e.places} inscrits</p>
+              <Link href={`/ramassages/${e.id}`} className="btn btn-primaire">Voir la fiche</Link>
+            </div>
           </Popup>
         </Marker>
       ))}
       {reports.map((r) => (
         <Marker key={r.id} position={[r.lat, r.lng]} icon={iconeReport(r.niveau)} title="Zone polluée signalée" alt="Zone polluée signalée">
-          <Popup>
-            <strong className="text-lg">Zone polluée · {NIVEAUX[r.niveau - 1].label}</strong><br />
-            {r.description || 'Sans description'}<br />
-            {r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt="Photo du signalement" className="my-2 max-h-40 rounded-lg" />}
-            <span className="text-sm">Signalée le {formatDate(r.date)} · {r.confirmations} confirmation{r.confirmations > 1 ? 's' : ''}</span>
-            {onConfirmReport && <><br /><button className="mt-2 rounded-lg bg-algue-700 px-3 py-2 font-bold text-white" onClick={() => onConfirmReport(r.id)}>Je confirme</button></>}
+          <Popup autoPanPadding={[24, 90]}>
+            <div className="popup">
+              <h3>Zone polluée · {NIVEAUX[r.niveau - 1].label}</h3>
+              <p>{r.description || 'Sans description'}</p>
+              {r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt="Photo du signalement" className="my-2 max-h-40 rounded-xl" />}
+              <p className="meta mt-1">Signalée le {formatDate(r.date)} · {r.confirmations} confirmation{r.confirmations > 1 ? 's' : ''}</p>
+              {onConfirmReport && <button className="btn btn-vert" onClick={() => onConfirmReport(r.id)}>Je confirme</button>}
+            </div>
           </Popup>
         </Marker>
       ))}

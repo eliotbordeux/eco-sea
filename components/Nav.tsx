@@ -19,36 +19,36 @@ export default function Nav() {
   const actif = (h: string) => path === h || path.startsWith(h + '/');
   return (
     <>
-      <header className="bg-mer-600 text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/" className="flex items-center gap-3" aria-label="Eco-Sea, accueil">
-            <Logo size={44} />
-            <span className="titre text-2xl font-bold !text-white">Eco-Sea</span>
+      <header className="entete">
+        <div className="mx-auto flex h-[var(--haut)] max-w-5xl items-center justify-between gap-3 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
+          <Link href="/" className="-ml-1 flex min-h-12 items-center gap-2.5 rounded-xl px-1 transition-transform active:scale-[.97]" aria-label="Eco-Sea, accueil">
+            <Logo size={38} />
+            <span className="titre text-[1.35rem]">Eco-Sea</span>
           </Link>
           <nav className="hidden gap-1 md:flex" aria-label="Navigation principale">
             {ITEMS.map(({ href, label }) => (
               <Link key={href} href={href} aria-current={actif(href) ? 'page' : undefined}
-                className={`rounded-xl px-4 py-3 text-lg font-semibold ${actif(href) ? 'bg-white text-mer-700' : 'hover:bg-mer-700'}`}>{label}</Link>
+                className={`rounded-2xl px-4 py-3 text-lg font-semibold transition-colors ${actif(href) ? 'bg-mer-600 text-white' : 'text-mer-900 hover:bg-mer-100'}`}>{label}</Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
             {!loading && (user ? (
               <>
-                <span className="hidden max-w-40 truncate text-base sm:block" data-testid="nom-utilisateur">{user.nom}</span>
-                <button className="rounded-xl border-2 border-white/70 px-3 py-2 text-base font-semibold hover:bg-mer-700"
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-mer-600 text-lg font-bold text-white" aria-hidden>{user.nom.charAt(0).toUpperCase()}</span>
+                <span className="hidden max-w-40 truncate text-base font-semibold sm:block" data-testid="nom-utilisateur">{user.nom}</span>
+                <button className="min-h-12 rounded-2xl px-3 text-base font-bold text-mer-700 transition active:scale-[.96] hover:bg-mer-100"
                   onClick={async () => { await logout(); router.push('/'); }}>Quitter</button>
               </>
             ) : (
-              <Link href="/connexion" className="rounded-xl bg-white px-4 py-2 text-base font-bold text-mer-700">Connexion</Link>
+              <Link href="/connexion" className="inline-flex min-h-12 items-center rounded-full bg-mer-600 px-5 text-base font-bold text-white transition active:scale-[.96]">Connexion</Link>
             ))}
           </div>
         </div>
       </header>
-      <nav aria-label="Navigation principale" className="fixed inset-x-0 bottom-0 z-[1000] grid grid-cols-4 border-t-2 border-mer-600 bg-white md:hidden">
+      <nav aria-label="Navigation principale" className="onglets grid grid-cols-4 md:hidden">
         {ITEMS.map(({ href, label, Icon }) => (
-          <Link key={href} href={href} aria-current={actif(href) ? 'page' : undefined}
-            className={`flex min-h-[68px] flex-col items-center justify-center gap-0.5 text-[0.9rem] font-bold ${actif(href) ? 'bg-mer-600 text-white' : 'text-mer-700'}`}>
-            <Icon />{label}
+          <Link key={href} href={href} aria-current={actif(href) ? 'page' : undefined} className="onglet">
+            <span className="bulle"><Icon /></span>{label}
           </Link>
         ))}
       </nav>
