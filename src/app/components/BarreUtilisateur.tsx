@@ -60,6 +60,7 @@ export default function BarreUtilisateur() {
       <div className="flex flex-wrap gap-2 bg-sky-100 px-4 py-2">
         <Link href="/" className={lien}>🗺️ Carte</Link>
         <Link href="/impact" className={lien}>📊 Impact</Link>
+        <Link href="/meteo" className={lien}>🌡️ Météo des déchets</Link>
         {utilisateur && <Link href="/declarer" className={lien}>♻️ Déclarer</Link>}
         {role === "organisateur" && (
           <Link href="/ramassages/nouveau" className={lien}>➕ Créer un ramassage</Link>
