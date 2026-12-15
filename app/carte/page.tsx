@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/components/AuthProvider';
 import { Chargement, Erreur } from '@/components/Feedback';
 import Map from '@/components/Map';
 import { api } from '@/lib/data';
@@ -8,6 +9,7 @@ import { aujourdhui, formatDate } from '@/lib/format';
 import type { EventItem, Report } from '@/lib/types';
 
 export default function Carte() {
+  const { user } = useAuth();
   const [events, setEvents] = useState<EventItem[] | null>(null);
   const [reports, setReports] = useState<Report[]>([]);
   const [erreur, setErreur] = useState('');
@@ -23,6 +25,7 @@ export default function Carte() {
   return (
     <div className="space-y-5">
       <h1 className="titre text-3xl font-bold md:text-4xl">Ramassages sur la rade de Brest</h1>
+      {user?.role === 'organisateur' && <Link href="/ramassages/nouveau" className="btn btn-vert">+ Créer un ramassage</Link>}
       <Erreur>{erreur}</Erreur>
       <Map events={a_venir} reports={reports} onConfirmReport={confirmer} />
       <p className="flex flex-wrap gap-x-6 gap-y-1 text-base" aria-label="Légende">
