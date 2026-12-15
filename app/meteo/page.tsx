@@ -39,7 +39,8 @@ export default function Meteo() {
         <ol className="space-y-4">
           {top.map((r, i) => (
             <li key={r.id} className="flex gap-3"><span className="titre grid h-10 w-10 shrink-0 place-items-center rounded-full bg-corail text-xl !text-white">{i + 1}</span>
-              <span><strong className="block text-lg leading-tight">{lieuProche(r)}</strong><span className="font-semibold">{NIVEAUX[r.niveau - 1].label}</span> · {r.confirmations} confirmation{r.confirmations > 1 ? 's' : ''}<br /><span className="text-[#3b525e]">{r.description}</span></span></li>
+              <span><strong className="block text-lg leading-tight">{lieuProche(r)}</strong><span className="font-semibold">{NIVEAUX[r.niveau - 1].label}</span> · {r.confirmations} confirmation{r.confirmations > 1 ? 's' : ''}<br /><span className="text-[#3b525e]">{r.description}</span>
+                {r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt={`Zone signalée : ${r.description}`} loading="lazy" className="photo-vignette mt-2" />}</span></li>
           ))}
         </ol></section>
       <section className="carte entree space-y-4" style={{ ['--i' as string]: 2 }}><h2 className="text-xl font-bold">Types de déchets</h2>

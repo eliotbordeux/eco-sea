@@ -55,6 +55,7 @@ export default function MapView({ events = [], reports = [], pick, onConfirmRepo
         <Marker key={e.id} position={[e.lat, e.lng]} icon={iconesE[e.id]} title={e.titre} alt={`Ramassage : ${e.titre}${inscritIds?.has(e.id) ? ' (vous êtes inscrit)' : ''}`} zIndexOffset={inscritIds?.has(e.id) ? 500 : 0}>
           <Popup autoPanPadding={[24, 90]}>
             <div className="popup">
+              {e.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.photo} alt="" className="photo-popup" />}
               {inscritIds?.has(e.id) && <p className="badge-inscrit mb-1.5">✔ Vous êtes inscrit</p>}
               <h3>{e.titre}</h3>
               <p className="meta">{e.lieu}</p>
@@ -71,7 +72,7 @@ export default function MapView({ events = [], reports = [], pick, onConfirmRepo
             <div className="popup">
               <h3>Zone polluée · {NIVEAUX[r.niveau - 1].label}</h3>
               <p>{r.description || 'Sans description'}</p>
-              {r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt="Photo du signalement" className="my-2 max-h-40 rounded-xl" />}
+              {r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={r.photo} alt="Photo du signalement" className="photo-popup" />}
               <p className="meta mt-1">Signalée le {formatDate(r.date)} · {r.confirmations} confirmation{r.confirmations > 1 ? 's' : ''}</p>
               {onConfirmReport && <button className="btn btn-vert" onClick={() => onConfirmReport(r.id)}>Je confirme</button>}
             </div>

@@ -16,7 +16,7 @@ const toEvent = (r: any, inscrits: number): EventItem => ({
   id: r.id, titre: r.titre, lieu: r.lieu, lat: r.lat, lng: r.lng, date: r.date,
   debut: String(r.debut).slice(0, 5), fin: String(r.fin).slice(0, 5),
   description: r.description ?? '', modalites: r.modalites ?? '',
-  organisateurId: r.organisateur_id, organisateurNom: r.organisateur_nom ?? '', places: r.places, inscrits,
+  photo: r.photo_url ?? null, organisateurId: r.organisateur_id, organisateurNom: r.organisateur_nom ?? '', places: r.places, inscrits,
 });
 const toReport = (r: any): Report => ({
   id: r.id, userId: r.user_id, lat: r.lat, lng: r.lng, niveau: r.niveau, description: r.description ?? '',

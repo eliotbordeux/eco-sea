@@ -60,6 +60,7 @@ export default function Carte() {
           <ul id="liste-ramassages" className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-6 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
             {liste.map((e, i) => (
               <li key={e.id} className={`entree rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(16,37,46,.06),0_6px_18px_-10px_rgba(16,37,46,.25)] ${inscrits.has(e.id) ? 'carte-inscrite' : ''}`} data-inscrit={inscrits.has(e.id) || undefined} style={{ ['--i' as string]: Math.min(i, 8) + 3 }} data-testid="ramassage">
+                {e.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.photo} alt="" loading="lazy" className="photo-vignette" />}
                 {inscrits.has(e.id) && <p className="badge-inscrit mb-2">✔ Inscrit</p>}
                 <h3 className="text-xl font-bold leading-tight">{e.titre}</h3>
                 <p className="mt-1 flex items-center gap-2 text-[#3b525e]"><IconPin size={18} />{e.lieu}</p>

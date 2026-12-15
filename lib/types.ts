@@ -44,6 +44,7 @@ export interface EventItem {
   organisateurNom: string;
   places: number;
   inscrits: number;
+  photo?: string | null; // photo d'illustration du lieu (démo)
 }
 
 export type NewEvent = Omit<EventItem, 'id' | 'inscrits' | 'organisateurId' | 'organisateurNom'>;

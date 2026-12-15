@@ -276,3 +276,8 @@ input[type="file"].champ::file-selector-button {
 .confettis i { position: absolute; left: 0; top: 0; width: 10px; height: 16px; border-radius: 3px; animation: confetti 1.8s cubic-bezier(.2, .7, .3, 1) both; animation-delay: var(--dl, 0ms); }
 .cascade-liste > * { animation: entree .65s var(--ease) both; animation-delay: calc(var(--k, 0) * 70ms); }
 @media (prefers-reduced-motion: reduce) { .confettis { display: none; } }
+
+/* ---------- Photos ---------- */
+.photo-hero { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 24px; box-shadow: var(--ombre); }
+.photo-vignette { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: .75rem; }
+.photo-popup { display: block; width: 100%; max-width: 240px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; margin: .4rem 0 .5rem; }

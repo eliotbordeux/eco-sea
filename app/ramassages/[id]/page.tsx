@@ -47,6 +47,7 @@ export default function Fiche() {
   return (
     <article className="mx-auto max-w-2xl space-y-5">
       <Link href="/carte" className="-ml-2 inline-flex min-h-12 items-center gap-1 rounded-xl px-2 text-lg font-semibold text-mer-700 transition active:scale-[.97]"><IconRetour /> Retour à la carte</Link>
+      {ev.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={ev.photo} alt={`Déchets constatés : ${ev.lieu}`} className="photo-hero entree" />}
       <h1 className="titre entree text-4xl">{ev.titre}</h1>
       <dl className="liste entree" style={{ ['--i' as string]: 1 }}>
         {ligne(IconPin, 'Lieu', ev.lieu)}

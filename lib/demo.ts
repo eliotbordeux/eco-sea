@@ -51,7 +51,13 @@ async function seedDb(): Promise<Db> {
 async function load(): Promise<Db> {
   const raw = localStorage.getItem(KEY);
   if (raw) {
-    try { return JSON.parse(raw) as Db; } catch { /* base corrompue : on repart de la démo */ }
+    try {
+      const db = JSON.parse(raw) as Db;
+      // Ajoute les photos de démo aux données déjà enregistrées sur l'appareil
+      for (const e of db.events) { const s = SEED_EVENTS.find((x) => x.id === e.id); if (s?.photo && !e.photo) e.photo = s.photo; }
+      for (const r of db.reports) { const s = SEED_REPORTS.find((x) => x.id === r.id); if (s?.photo && !r.photo) r.photo = s.photo; }
+      return db;
+    } catch { /* base corrompue : on repart de la démo */ }
   }
   const db = await seedDb();
   save(db);
