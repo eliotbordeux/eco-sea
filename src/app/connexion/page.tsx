@@ -1,6 +1,8 @@
 "use client";
 
 // US0 - Création de compte et connexion (Supabase Auth)
+// US15 - Consentement à la politique de confidentialité lors de l'inscription
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { supabase } from "@/app/lib/supabase";
@@ -54,6 +56,19 @@ export default function Connexion() {
           onChange={(e) => setEmail(e.target.value)} required />
         <input className={champ} type="password" placeholder="Mot de passe (6 caractères min.)"
           value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} required minLength={6} />
+
+        {mode === "inscription" && (
+          <label className="flex items-start gap-3 text-lg">
+            <input type="checkbox" className="mt-1 h-6 w-6" required />
+            <span>
+              J&apos;accepte la{" "}
+              <Link href="/confidentialite" className="text-sky-800 underline">
+                politique de confidentialité
+              </Link>{" "}
+              d&apos;Eco-Sea.
+            </span>
+          </label>
+        )}
 
         {message && <p className="text-red-600">{message}</p>}
 

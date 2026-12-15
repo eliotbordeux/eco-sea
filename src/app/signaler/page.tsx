@@ -116,7 +116,8 @@ export default function Signaler() {
             onChange={(e) => setConsentement(e.target.checked)} required />
           <span>
             J&apos;accepte que cette photo et cet emplacement soient publiés sur la carte
-            d&apos;Eco-Sea et utilisés pour suivre la pollution de la rade.
+            d&apos;Eco-Sea et utilisés pour suivre la pollution de la rade (
+            <Link href="/confidentialite" className="text-sky-800 underline">en savoir plus</Link>).
           </span>
         </label>
 
