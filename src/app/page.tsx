@@ -1,10 +1,12 @@
 "use client";
 
 // US1 - Page d'accueil : carte des ramassages
+// US5 - avec les zones polluées signalées
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/app/lib/supabase";
-import type { Ramassage } from "./components/Carte";
+import type { Ramassage, Signalement } from "./components/Carte";
 
 // Leaflet ne fonctionne que dans le navigateur : chargement sans rendu serveur
 const Carte = dynamic(() => import("./components/Carte"), {
@@ -14,6 +16,7 @@ const Carte = dynamic(() => import("./components/Carte"), {
 
 export default function Home() {
   const [ramassages, setRamassages] = useState<Ramassage[]>([]);
+  const [signalements, setSignalements] = useState<Signalement[]>([]);
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,6 +28,12 @@ export default function Home() {
         if (error) setErreur(error.message);
         else setRamassages(data ?? []);
       });
+
+    supabase
+      .from("signalements")
+      .select("id, description, photo_url, latitude, longitude, created_at")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setSignalements(data ?? []));
   }, []);
 
   return (
@@ -34,11 +43,16 @@ export default function Home() {
       {erreur ? (
         <p className="text-red-600">Erreur : {erreur}</p>
       ) : (
-        <Carte ramassages={ramassages} />
+        <Carte ramassages={ramassages} signalements={signalements} />
       )}
-      <p className="text-gray-600">
-        {ramassages.length} ramassage(s). Touchez un point pour voir les détails.
+      <p className="flex flex-wrap gap-4 text-gray-700">
+        <span>🟢 {ramassages.length} ramassage(s)</span>
+        <span>🟠 {signalements.length} zone(s) polluée(s) signalée(s)</span>
       </p>
+      <Link href="/signaler"
+        className="rounded-lg bg-orange-600 px-4 py-3 text-center text-lg font-semibold text-white">
+        ⚠️ Signaler une zone polluée
+      </Link>
     </main>
   );
 }

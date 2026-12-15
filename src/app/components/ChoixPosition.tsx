@@ -58,6 +58,8 @@ export default function ChoixPosition({
     pointRef.current = position
       ? L.circleMarker([position.lat, position.lng], STYLE_POINT).addTo(carte)
       : null;
+    // Recentre la carte (utile quand la position vient du GPS)
+    if (position) carte.panTo([position.lat, position.lng]);
   }, [position]);
 
   return <div ref={conteneur} className="z-0 h-72 w-full rounded-xl" />;
