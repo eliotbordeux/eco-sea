@@ -61,6 +61,7 @@ export default function BarreUtilisateur() {
         <Link href="/" className={lien}>🗺️ Carte</Link>
         <Link href="/impact" className={lien}>📊 Impact</Link>
         <Link href="/meteo" className={lien}>🌡️ Météo des déchets</Link>
+        <Link href="/decouvrir" className={lien}>ℹ️ Découvrir</Link>
         {utilisateur && <Link href="/declarer" className={lien}>♻️ Déclarer</Link>}
         {role === "organisateur" && (
           <Link href="/ramassages/nouveau" className={lien}>➕ Créer un ramassage</Link>
