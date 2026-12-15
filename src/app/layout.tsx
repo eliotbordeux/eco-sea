@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import BarreUtilisateur from "./components/BarreUtilisateur";
@@ -17,6 +17,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Eco-Sea",
   description: "Agir aujourd'hui, préserver demain",
+  appleWebApp: { capable: true, title: "Eco-Sea", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#075985",
 };
 
 export default function RootLayout({
